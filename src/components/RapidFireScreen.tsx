@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import WebcamView from './WebcamView'
 import HandDiagram from './HandDiagram'
-import { LETTER_INFO, shuffleLetters } from '../asl/lessons'
+import { LETTER_INFO, ALL_LETTERS } from '../asl/lessons'
 import type { ClassificationResult } from '../types'
 
 interface Props {
@@ -21,7 +21,7 @@ const SCHEDULE = [
 type Phase = 'active' | 'correct' | 'timeout'
 
 export default function RapidFireScreen({ onComplete }: Props) {
-  const [queue, setQueue] = useState(() => shuffleLetters())
+  const [queue, setQueue] = useState(() => [...ALL_LETTERS])
   const queueRef = useRef(queue)
   useEffect(() => { queueRef.current = queue }, [queue])
   const [idx, setIdx] = useState(0)
