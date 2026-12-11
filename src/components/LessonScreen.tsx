@@ -20,6 +20,7 @@ export default function LessonScreen({ lesson, hearts, onComplete, onHeartLost }
   const [holdProgress, setHoldProgress] = useState(0)
   const [fingerStates, setFingerStates] = useState<boolean[]>([false,false,false,false,false])
   const [smoothConf, setSmoothConf] = useState(0)
+  const [paused, setPaused] = useState(false)
 
   const currentLetter = lesson.letters[exIdx]
   const info = LETTER_INFO[currentLetter]
@@ -81,7 +82,17 @@ export default function LessonScreen({ lesson, hearts, onComplete, onHeartLost }
           />
         </div>
         <span className="ex-count">{exIdx + 1}/{totalExercises}</span>
+        <button className="pause-btn" onClick={() => setPaused(true)}>⏸</button>
       </div>
+
+      {paused && (
+        <div className="pause-overlay">
+          <div className="pause-card">
+            <p className="pause-title">Paused</p>
+            <button className="continue-btn" onClick={() => setPaused(false)}>Resume</button>
+          </div>
+        </div>
+      )}
 
       {/* Prompt */}
       <div className="letter-prompt">
@@ -97,7 +108,7 @@ export default function LessonScreen({ lesson, hearts, onComplete, onHeartLost }
         <WebcamView
           targetLetter={currentLetter}
           onResult={handleResult}
-          active={exState === 'signing'}
+          active={!paused && exState === 'signing'}
         />
 
         {/* Hold progress bar */}

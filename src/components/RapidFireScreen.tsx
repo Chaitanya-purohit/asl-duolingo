@@ -32,6 +32,9 @@ export default function RapidFireScreen({ onComplete }: Props) {
   const [fingerStates, setFingerStates] = useState<boolean[]>([false,false,false,false,false])
   const [smoothConf, setSmoothConf] = useState(0)
   const [holdProgress, setHoldProgress] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const pausedRef = useRef(paused)
+  useEffect(() => { pausedRef.current = paused }, [paused])
 
   const phaseRef  = useRef(phase)
   const idxRef    = useRef(idx)
@@ -50,9 +53,16 @@ export default function RapidFireScreen({ onComplete }: Props) {
   useEffect(() => {
     if (phase !== 'active') return
     setTimeLeft(timeLimit)
+    let pausedAt: number | null = null
+    let totalPaused = 0
     const start = performance.now()
     const id = setInterval(() => {
-      const elapsed = performance.now() - start
+      if (pausedRef.current) {
+        if (pausedAt === null) pausedAt = performance.now()
+        return
+      }
+      if (pausedAt !== null) { totalPaused += performance.now() - pausedAt; pausedAt = null }
+      const elapsed = performance.now() - start - totalPaused
       const left = Math.max(0, timeLimit - elapsed)
       setTimeLeft(left)
       if (left <= 0) {
@@ -122,10 +132,20 @@ export default function RapidFireScreen({ onComplete }: Props) {
           <span className="rf-score-denom">/{queue.length}</span>
         </div>
         <div className="rf-speed-badge">{speedLabel} ⚡</div>
+        <button className="pause-btn" onClick={() => setPaused(true)}>⏸</button>
         {streak >= 3 && (
           <div className="rf-streak">🔥 {streak}</div>
         )}
       </div>
+
+      {paused && (
+        <div className="pause-overlay">
+          <div className="pause-card">
+            <p className="pause-title">Paused</p>
+            <button className="continue-btn" onClick={() => setPaused(false)}>Resume</button>
+          </div>
+        </div>
+      )}
 
       {/* Timer bar */}
       <div className="rf-timer-wrap">
@@ -154,7 +174,7 @@ export default function RapidFireScreen({ onComplete }: Props) {
         <WebcamView
           targetLetter={currentLetter}
           onResult={handleResult}
-          active={phase === 'active'}
+          active={!paused && phase === 'active'}
           holdDuration={holdDuration}
         />
         {/* Hold bar */}

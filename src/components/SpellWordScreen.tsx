@@ -18,6 +18,7 @@ export default function SpellWordScreen({ word, onComplete, onBack }: Props) {
   const [holdProgress, setHoldProgress] = useState(0)
   const [fingerStates, setFingerStates] = useState<boolean[]>([false,false,false,false,false])
   const [smoothConf, setSmoothConf]     = useState(0)
+  const [paused, setPaused]             = useState(false)
 
   const currentLetter = letters[idx] ?? ''
   const info = LETTER_INFO[currentLetter]
@@ -84,6 +85,14 @@ export default function SpellWordScreen({ word, onComplete, onBack }: Props) {
       {/* Back + word header */}
       <div className="spell-header">
         <button className="spell-back-btn" onClick={onBack}>← Back</button>
+        {paused && (
+          <div className="pause-overlay">
+            <div className="pause-card">
+              <p className="pause-title">Paused</p>
+              <button className="continue-btn" onClick={() => setPaused(false)}>Resume</button>
+            </div>
+          </div>
+        )}
         <div className="spell-word-display">
           {letters.map((l, i) => (
             <span
@@ -95,6 +104,7 @@ export default function SpellWordScreen({ word, onComplete, onBack }: Props) {
           ))}
         </div>
         <span className="spell-progress">{idx + 1}/{letters.length}</span>
+        <button className="pause-btn" onClick={() => setPaused(true)}>⏸</button>
       </div>
 
       {/* Current letter + diagram */}
@@ -113,7 +123,7 @@ export default function SpellWordScreen({ word, onComplete, onBack }: Props) {
         <WebcamView
           targetLetter={currentLetter}
           onResult={handleResult}
-          active={phase === 'signing'}
+          active={!paused && phase === 'signing'}
           holdDuration={1000}
         />
         <div className="hold-bar-wrap">

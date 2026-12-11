@@ -1,10 +1,11 @@
 import type { LessonDef } from '../types'
 
 export const LESSONS: LessonDef[] = [
-  { id:0, title:'First Signs',   subtitle:'The clearest letters',  emoji:'👋', letters:['L','I','Y','B','V'], xpReward:15 },
-  { id:1, title:'Keep Going',    subtitle:'More letters',           emoji:'✌️', letters:['U','W','A','O','F'], xpReward:20 },
-  { id:2, title:'Getting Hard',  subtitle:'Tricky hand shapes',     emoji:'🤙', letters:['D','K','R','S','E'], xpReward:25 },
-  { id:3, title:'Full Alphabet', subtitle:'All 26 — you got this',  emoji:'🏆', letters:['C','G','H','M','N','P','Q','T','X','Z'], xpReward:40 },
+  { id:0, title:'A – E', subtitle:'First five letters', emoji:'👋', letters:['A','B','C','D','E'], xpReward:15 },
+  { id:1, title:'F – J', subtitle:'Letters 6 to 10',   emoji:'✌️', letters:['F','G','H','I','J'], xpReward:20 },
+  { id:2, title:'K – O', subtitle:'Letters 11 to 15',  emoji:'🤙', letters:['K','L','M','N','O'], xpReward:25 },
+  { id:3, title:'P – T', subtitle:'Letters 16 to 20',  emoji:'💪', letters:['P','Q','R','S','T'], xpReward:30 },
+  { id:4, title:'U – Z', subtitle:'Final six letters',  emoji:'🏆', letters:['U','V','W','X','Y','Z'], xpReward:40 },
 ]
 
 export interface LetterInfo {
