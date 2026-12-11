@@ -10,18 +10,20 @@ interface Props {
 
 // Speed schedule: index = floor(correct / 4), capped at last entry
 const SCHEDULE = [
-  { timeLimit: 3500, holdDuration: 1200 },
-  { timeLimit: 3000, holdDuration: 1000 },
-  { timeLimit: 2400, holdDuration: 850  },
-  { timeLimit: 1900, holdDuration: 700  },
-  { timeLimit: 1500, holdDuration: 550  },
-  { timeLimit: 1100, holdDuration: 400  },
+  { timeLimit: 6000, holdDuration: 1400 },
+  { timeLimit: 5000, holdDuration: 1200 },
+  { timeLimit: 4000, holdDuration: 1000 },
+  { timeLimit: 3000, holdDuration: 800  },
+  { timeLimit: 2200, holdDuration: 650  },
+  { timeLimit: 1500, holdDuration: 500  },
 ]
 
 type Phase = 'active' | 'correct' | 'timeout'
 
 export default function RapidFireScreen({ onComplete }: Props) {
-  const [queue]       = useState(() => shuffleLetters())
+  const [queue, setQueue] = useState(() => shuffleLetters())
+  const queueRef = useRef(queue)
+  useEffect(() => { queueRef.current = queue }, [queue])
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('active')
   const [results, setResults] = useState<{ letter: string; correct: boolean }[]>([])
@@ -56,10 +58,17 @@ export default function RapidFireScreen({ onComplete }: Props) {
       if (left <= 0) {
         clearInterval(id)
         if (phaseRef.current !== 'active') return
-        // Timeout — mark wrong
-        const newResults = [...resultsRef.current, { letter: queue[idxRef.current], correct: false }]
+        // Timeout — mark wrong, re-queue letter 2 positions ahead
+        const missedLetter = queueRef.current[idxRef.current]
+        const newResults = [...resultsRef.current, { letter: missedLetter, correct: false }]
         setResults(newResults)
         setStreak(0)
+        setQueue(q => {
+          const next = [...q]
+          const insertAt = Math.min(idxRef.current + 3, next.length)
+          next.splice(insertAt, 0, missedLetter)
+          return next
+        })
         setPhase('timeout')
       }
     }, 50)
